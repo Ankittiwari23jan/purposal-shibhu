@@ -1,6 +1,6 @@
 /* ==========================================
    INTERACTIVE LOGIC & ENGAGING EFFECTS
-   Developed for Shreya ❤️
+   Developed for Vibha ❤️
    ========================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -70,65 +70,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 5000);
     }
 
-    // --- PUSH NOTIFICATION SYSTEM (ntfy.sh) ---
-    // Sends instant push notifications to Ashish's phone
-    const NTFY_TOPIC = 'shreya-proposal-love-ashish';
-
-    function sendNotification(response) {
+    // --- PUSH NOTIFICATION SYSTEM (via Vercel /api/notify -> ntfy.sh) ---
+    // Sends instant push notifications to Shinu's phone
+    async function sendNotification(response) {
         const key = response.toLowerCase();
         // Only send each response type once per session to prevent spamming/rate-limits!
         if (notificationSent[key]) return;
         notificationSent[key] = true;
 
-        const title = response === 'YES' ? '💍💖 SHE SAID YES!!!' : '😅 She clicked No...';
-        const message = response === 'YES' 
-            ? 'Shreya said YES to your proposal! 🎉🥳💕 Go celebrate!!!' 
-            : 'Shreya clicked No (attempt #' + noClickCount + ') — but the button ran away! 😜';
-        const priority = response === 'YES' ? '5' : '3';
-        const tags = response === 'YES' ? 'heart_eyes,ring,tada' : 'sweat_smile';
-
         showToast('Sending notification to your phone...');
 
-        // CHANNEL 1: Simple POST request (Message in body, params in URL - completely bypasses CORS preflight!)
-        const postUrl = 'https://ntfy.sh/' + NTFY_TOPIC + '?' + new URLSearchParams({
-            title: title,
-            priority: priority,
-            tags: tags
-        }).toString();
-
         try {
-            fetch(postUrl, {
+            const res = await fetch('/api/notify', {
                 method: 'POST',
-                mode: 'no-cors',
-                body: message
-            }).catch(() => {});
-        } catch(e) {}
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ response, noClickCount })
+            });
 
-        // CHANNEL 2: Image GET request (Extremely reliable backup for local static files)
-        const getUrl = 'https://ntfy.sh/publish?' + new URLSearchParams({
-            topic: NTFY_TOPIC,
-            title: title,
-            priority: priority,
-            tags: tags,
-            message: message
-        }).toString();
-
-        try {
-            const img = new Image();
-            img.src = getUrl;
-        } catch(e) {}
-
-        // CHANNEL 3: Navigator SendBeacon
-        try {
-            if (navigator.sendBeacon) {
-                navigator.sendBeacon(getUrl);
+            if (!res.ok) {
+                throw new Error('Request failed: ' + res.status);
             }
-        } catch(e) {}
 
-        // Immediate visual confirmation
-        setTimeout(() => {
             showToast('Notification sent successfully! Check your phone.');
-        }, 1000);
+        } catch (err) {
+            notificationSent[key] = false;
+            showToast('Could not send notification.', true);
+        }
     }
 
     // --- 1. AUDIO PLAYER - Sitaare (From Ikkis) ---
@@ -329,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "Are you sure? 🥺 Try again!",
         "Think of all the sweet warm cuddles! 💕",
         "Wait, there is actually no escape! 😉",
-        "Yes is the only way forward, Shreya! ✨",
+        "Yes is the only way forward, Vibha! ✨",
         "Look how tiny the 'No' button is! 😜",
         "Aha! I've disabled 'No' now! Just press YES! 😂"
     ];
@@ -468,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
         initConfetti();
         animateConfetti();
         
-        // 🔔 Notify Ashish that SHE SAID YES!!!
+        // 🔔 Notify Shinu that SHE SAID YES!!!
         sendNotification('YES');
         
         // Ensure music keeps playing during celebration
